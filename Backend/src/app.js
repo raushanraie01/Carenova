@@ -5,13 +5,13 @@ import cookieParser from "cookie-parser";
 import authRouter from "./routes/auth.router.js";
 import errorHandler from "./middleware/error.middleware.js";
 import chatRouter from "./routes/chat.routes.js";
-import morgan from "morgan";
 import cors from "cors";
+// import morgan from "morgan";
 
 const app = express();
 
 // Middleware
-app.use(morgan("dev"));
+// app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 app.use(

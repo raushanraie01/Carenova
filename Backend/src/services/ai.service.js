@@ -39,6 +39,7 @@ If symptoms look serious, suggest immediate medical attention.
 Always end medicine responses with:
 Consult a qualified doctor before taking any medicine.
 `);
+
 let geminiModel;
 let mistralModel;
 
@@ -49,7 +50,7 @@ function getGeminiModel() {
 
   if (!geminiModel) {
     geminiModel = new ChatGoogleGenerativeAI({
-      model: "gemini-2.5-flash-lite",
+      model: "gemini-3.6-flash",
       apiKey: process.env.GEMINI_API_KEY,
       streaming: true,
     });
@@ -89,9 +90,7 @@ export const generateResponse = async (messages, socket, chatId) => {
 
   for await (const chunk of stream) {
     const token = chunk.content || "";
-
     fullResponse += token;
-
     socket.emit("ai_stream", {
       chatId,
       token,
@@ -103,6 +102,7 @@ export const generateResponse = async (messages, socket, chatId) => {
 };
 
 export const generateTitle = async (title) => {
+  console.log("Inside Generating Title function...");
   const response = await getMistralModel().invoke([
     new SystemMessage(`you are a helpful assistant that generates a title for the given content
         user will provide you with some content and you have to generate a title for that content.
@@ -114,6 +114,7 @@ export const generateTitle = async (title) => {
             this is first content: ${title}
             `),
   ]);
+  console.log("Generated Title:", response.content);
 
   return response.content;
 };

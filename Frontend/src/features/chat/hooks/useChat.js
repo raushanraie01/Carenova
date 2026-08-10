@@ -6,30 +6,26 @@ import {
   createNewChat,
   addNewMessage,
   setError,
-  setCurrentChatId
+  setCurrentChatId,
 } from "../chat.slice.js";
 
 import { sendMessage } from "../service/chat.api.js";
 import {
   initializeSocketConnection,
-  getSocket
+  getSocket,
 } from "../service/chat.socket.js";
 
 export const useChat = () => {
-
   const dispatch = useDispatch();
 
   const handleSendMessage = useCallback(
-
     async ({ message, chatId }) => {
-
       dispatch(setLoading(true));
 
       try {
-
         const data = await sendMessage({
           message,
-          chatId
+          chatId,
         });
 
         const activeChatId = data.chat._id;
@@ -37,23 +33,25 @@ export const useChat = () => {
 
         // create chat if new
         if (!chatId) {
-
-          dispatch(createNewChat({
-            chatId: activeChatId,
-            title
-          }));
-
+          dispatch(
+            createNewChat({
+              chatId: activeChatId,
+              title,
+            }),
+          );
         }
 
         // VERY IMPORTANT: set active chat
         dispatch(setCurrentChatId(activeChatId));
 
         // store user message immediately
-        dispatch(addNewMessage({
-          content: message,
-          role: "user",
-          chatId: activeChatId
-        }));
+        dispatch(
+          addNewMessage({
+            content: message,
+            role: "user",
+            chatId: activeChatId,
+          }),
+        );
 
         // emit socket event to start streaming
         const socket = getSocket();
@@ -61,34 +59,24 @@ export const useChat = () => {
         console.log("Emitting socket event:", activeChatId);
 
         socket.emit("user_message", {
-          chatId: activeChatId
+          chatId: activeChatId,
         });
-
       } catch (error) {
-
         dispatch(setError(error.message));
-
       } finally {
-
         dispatch(setLoading(false));
-
       }
-
     },
 
-    [dispatch]
-
+    [dispatch],
   );
 
   const connectSocket = useCallback(() => {
-
     initializeSocketConnection();
-
   }, []);
 
   return {
     initializeSocketConnection: connectSocket,
-    handleSendMessage
+    handleSendMessage,
   };
-
 };

@@ -147,6 +147,7 @@ export async function loginController(req, res, next) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "none",
   });
+
   res.status(200).json({
     message: "Login Successfully",
     success: true,

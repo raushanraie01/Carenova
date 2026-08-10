@@ -4,7 +4,6 @@ import messageModel from "../models/message.model.js";
 
 export async function sendMessage(req, res) {
   const { message, chatId } = req.body;
-  console.log(message, chatId);
 
   let chat;
 
@@ -17,10 +16,15 @@ export async function sendMessage(req, res) {
     });
   } else {
     chat = await chatModel.findById(chatId);
-
     if (!chat) {
       return res.status(404).json({
         message: "Chat not found",
+      });
+    }
+    // must belongs from the same user
+    if (chat.user.toString() !== req.user.id.toString()) {
+      return res.status(403).json({
+        message: "You are not allowed to access this chat",
       });
     }
   }
@@ -31,7 +35,8 @@ export async function sendMessage(req, res) {
     role: "user",
   });
 
-  res.status(201).json({
+  return res.status(201).json({
+    message: "New Message Created Successfully 😍",
     chat,
   });
 }
