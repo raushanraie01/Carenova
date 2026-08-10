@@ -51,7 +51,7 @@ function getGeminiModel() {
     geminiModel = new ChatGoogleGenerativeAI({
       model: "gemini-2.5-flash-lite",
       apiKey: process.env.GEMINI_API_KEY,
-      streaming:true
+      streaming: true,
     });
   }
 
@@ -73,44 +73,34 @@ function getMistralModel() {
   return mistralModel;
 }
 
-export const generateResponse = async (
-    messages,
-    socket,
-    chatId
-) => {
+export const generateResponse = async (messages, socket, chatId) => {
+  const formatted = [
+    systemMessage,
+    ...messages.map((msg) =>
+      msg.role === "user"
+        ? new HumanMessage(msg.content)
+        : new AIMessage(msg.content),
+    ),
+  ];
 
-    const formatted = [
-        systemMessage,
-        ...messages.map(msg =>
-            msg.role === "user"
-                ? new HumanMessage(msg.content)
-                : new AIMessage(msg.content)
-        )
-    ];
+  let fullResponse = "";
 
-    let fullResponse = "";
-  
-    const stream = await getGeminiModel().stream(formatted);
-      
-    for await (const chunk of stream) {
+  const stream = await getGeminiModel().stream(formatted);
 
-        const token = chunk.content || "";
+  for await (const chunk of stream) {
+    const token = chunk.content || "";
 
-        fullResponse += token;
-       
-        socket.emit("ai_stream", {
-            chatId,
-            token
-        });
+    fullResponse += token;
 
-    }
+    socket.emit("ai_stream", {
+      chatId,
+      token,
+    });
+  }
 
-    // socket.emit("ai_stream_end", { chatId });
-    console.log("check by Dines"+fullResponse)
-    return fullResponse;
-
+  console.log("Response", fullResponse);
+  return fullResponse;
 };
-
 
 export const generateTitle = async (title) => {
   const response = await getMistralModel().invoke([

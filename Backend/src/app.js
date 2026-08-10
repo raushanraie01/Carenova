@@ -7,6 +7,7 @@ import errorHandler from "./middleware/error.middleware.js";
 import chatRouter from "./routes/chat.routes.js";
 import morgan from "morgan";
 import cors from "cors";
+
 const app = express();
 
 // Middleware
@@ -15,7 +16,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin:"https://healthcarepluse-2.onrender.com",
+    origin: process.env.CLIENT_BASE_URL || "http://localhost:5173",
     credentials: true,
   }),
 );
@@ -23,6 +24,10 @@ app.use(
 // Routes
 app.use("/api/auth", authRouter);
 app.use("/api/chats", chatRouter);
+
+app.get("/api/health", (req, res) => {
+  res.json({ message: "Fit" });
+});
 
 // Error handling middleware
 app.use(errorHandler);
